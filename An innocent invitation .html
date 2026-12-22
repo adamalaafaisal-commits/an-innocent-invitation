@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A tiny date invitation ♡</title>
+<style>
+  :root { --ink:#493b39; --muted:#806d68; --paper:#fffaf4; --pink:#f4d9d6; --rose:#b96f72; --peach:#f7e7d6; --line:#eadbd2; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; display:grid; place-items:center; padding:22px;
+    color:var(--ink); font-family: ui-rounded, "Trebuchet MS", system-ui, sans-serif;
+    background:radial-gradient(circle at 12% 18%, #f7e2dd 0 8%, transparent 9%),
+               radial-gradient(circle at 88% 82%, #f4e4cf 0 10%, transparent 11%),
+               linear-gradient(135deg,#f8eee7,#f5e2df 55%,#f8eddf); }
+  .card { width:min(100%,540px); background:var(--paper); border:1px solid #fff; border-radius:28px;
+    padding:clamp(24px,5vw,42px); box-shadow:0 20px 60px #72544a20; position:relative; overflow:hidden; }
+  .card:before { content:""; position:absolute; width:160px;height:160px;border:1px dashed #e7c8c1;border-radius:50%;right:-95px;top:-90px; }
+  .topline { text-align:center; color:var(--rose); font-size:.76rem; letter-spacing:.17em; font-weight:800; text-transform:uppercase; }
+  h1 { text-align:center; font-family:Georgia,serif; font-size:clamp(2.25rem,8vw,3.5rem); line-height:1.05; margin:18px 0 12px; font-weight:600; }
+  .intro { text-align:center; color:var(--muted); line-height:1.65; margin:0 auto 22px; max-width:390px; }
+  .doodle { text-align:center; font-size:2rem; margin:12px 0 18px; }
+  .progress { display:flex; gap:7px; justify-content:center; margin:22px 0 28px; }
+  .dot { width:8px;height:8px;border-radius:99px;background:#eadbd2; transition:.2s; }
+  .dot.active { width:25px;background:var(--rose); }
+  .step { display:none; animation:appear .25s ease; }
+  .step.active { display:block; }
+  @keyframes appear { from {opacity:0;transform:translateY(7px)} to {opacity:1;transform:none} }
+  h2 { font-family:Georgia,serif; font-size:1.65rem; margin:0 0 9px; }
+  .sub { color:var(--muted); margin:0 0 20px; line-height:1.5; }
+  .choices { display:grid; gap:10px; }
+  button.choice { text-align:left; border:1.5px solid var(--line); background:#fffdf9; color:var(--ink); border-radius:15px; padding:14px 16px; font:inherit; cursor:pointer; transition:.18s; }
+  button.choice:hover { border-color:var(--rose); transform:translateY(-1px); }
+  button.choice.selected { background:#f9e9e6; border-color:var(--rose); box-shadow:inset 0 0 0 1px var(--rose); }
+  label { display:block; font-weight:700; margin:16px 0 8px; }
+  input { width:100%; border:1.5px solid var(--line); border-radius:14px; padding:14px 15px; font:inherit; color:var(--ink); background:#fffdf9; }
+  input:focus { outline:3px solid #f4d9d6; border-color:var(--rose); }
+  .nav { display:flex; gap:10px; margin-top:26px; }
+  .nav button { flex:1; border:0; border-radius:14px; padding:14px 18px; font:inherit; font-weight:800; cursor:pointer; }
+  .next { background:var(--rose); color:white; }
+  .back { background:#f3e9e2; color:var(--ink); }
+  button:disabled { opacity:.4; cursor:not-allowed; }
+  .summary { background:#fbf0eb; border:1px dashed #dfb9b4; border-radius:17px; padding:17px; line-height:1.8; margin:18px 0; }
+  .copy { width:100%; border:0; border-radius:15px; padding:16px; background:var(--rose); color:white; font:inherit; font-weight:900; cursor:pointer; }
+  .tiny { color:var(--muted); font-size:.88rem; text-align:center; line-height:1.5; margin-top:13px; }
+  .error { color:#a34e54; font-size:.88rem; margin-top:8px; min-height:1.2em; }
+  .footer { text-align:center; color:#a58e86; font-size:.76rem; margin-top:26px; }
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="topline">An official-ish invitation ✉</div>
+  <div class="progress" aria-label="Progress"><span class="dot active"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+
+  <section class="step active">
+    <div class="doodle">🌷 ☕ ✨</div>
+    <h1>Ahlan Ahlan Yara...<br>This is me asking u out</h1>
+    <p class="intro">I was thinking it’s about time we went on our first date. We will tell our children about this amazing date inshallah </p>
+    <div class="summary" style="text-align:center"><strong>Mission:</strong> spend some time together<br><strong>Preferred day:</strong> Wednesday 👀<br><strong>Vibe:</strong> good company,abit of romance , and alot of blushing</div>
+    <div class="nav"><button class="next" onclick="go(1)">Let's hear the proposal →</button></div>
+  </section>
+
+  <section class="step">
+    <h2>First things first…</h2>
+    <p class="sub">Is Wednesday good for you?</p>
+    <div class="choices" id="dayChoices">
+      <button class="choice" onclick="pickDay(this,'Yes! Wednesday works ♡')">Yes! Wednesday works ♡</button>
+      <button class="choice" onclick="pickDay(this,'I might be able to — let me check')">I might be able to — let me check</button>
+      <button class="choice" onclick="pickDay(this,'Another day would be better')">Another day would be better</button>
+    </div>
+    <div class="error" id="dayError"></div>
+    <div class="nav"><button class="back" onclick="go(0)">← Back</button><button class="next" onclick="go(2)">Next →</button></div>
+  </section>
+
+  <section class="step">
+    <h2>Pickup logistics 🚗</h2>
+    <p class="sub">Very important scientific research: what time should I pick you up?</p>
+    <div class="choices" id="pickupChoices">
+      <button class="choice" onclick="pickOption('pickup',this,'6:00 PM')">6:00 PM</button>
+      <button class="choice" onclick="pickOption('pickup',this,'6:30 PM')">6:30 PM</button>
+      <button class="choice" onclick="pickOption('pickup',this,'7:00 PM')">7:00 PM</button>
+      <button class="choice" onclick="pickOption('pickup',this,'7:30 PM')">7:30 PM</button>
+    </div>
+    <div class="error" id="pickupError"></div>
+    <div class="nav"><button class="back" onclick="go(1)">← Back</button><button class="next" onclick="go(3)">One last question →</button></div>
+  </section>
+
+  <section class="step">
+    <h2>And the curfew…</h2>
+    <p class="sub">What time do you need to be home? I intend to return you safely and on schedule. Very professional chauffeur behaviour.</p>
+    <div class="choices" id="curfewChoices">
+      <button class="choice" onclick="pickOption('curfew',this,'10:00 PM')">10:00 PM</button>
+      <button class="choice" onclick="pickOption('curfew',this,'11:00 PM')">11:00 PM</button>
+      <button class="choice" onclick="pickOption('curfew',this,'11:30 PM')">11:30 PM</button>
+      <button class="choice" onclick="pickOption('curfew',this,'No curfew')">No curfew 😎</button>
+    </div>
+    <div class="error" id="curfewError"></div>
+    <div class="nav"><button class="back" onclick="go(2)">← Back</button><button class="next" onclick="finish()">Reveal the important bit →</button></div>
+  </section>
+
+  <section class="step">
+    <div class="doodle">💌</div>
+    <h1>That's the plan!</h1>
+    <p class="intro">Your very official date-planning form is complete. Here's what we've got:</p>
+    <div class="summary" id="result"></div>
+    <button class="copy" onclick="copyAnswers()">COPY MY ANSWERS ♡</button>
+    <p class="tiny">Copy your answers and send them to me so I can plan our date properly. Don't leave your date organizer waiting 😉</p>
+    <div class="nav"><button class="back" onclick="go(3)">← Change an answer</button></div>
+    <div class="footer">End of form. Beginning of a potentially lovely Wednesday.</div>
+  </section>
+</main>
+<script>
+let day = '';
+let pickup = '';
+let curfew = '';
+let current = 0;
+const steps = [...document.querySelectorAll('.step')];
+const dots = [...document.querySelectorAll('.dot')];
+function go(n) {
+  if (current === 1 && n > 1 && !day) { document.getElementById('dayError').textContent = 'Choose one for me first 🙂'; return; }
+  if (current === 2 && n > 2 && !pickup) { document.getElementById('pickupError').textContent = 'Pick a time for your very professional chauffeur 🙂'; return; }
+  current=n;
+  steps.forEach((s,i)=>s.classList.toggle('active',i===n));
+  dots.forEach((d,i)=>d.classList.toggle('active',i===Math.min(n,3)));
+}
+function pickDay(btn,value) {
+  day=value;
+  document.querySelectorAll('#dayChoices .choice').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  document.getElementById('dayError').textContent='';
+}
+function pickOption(which,btn,value) {
+  if (which === 'pickup') pickup = value;
+  if (which === 'curfew') curfew = value;
+  document.querySelectorAll(`#${which}Choices .choice`).forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  const errorId = which === 'pickup' ? 'pickupError' : 'curfewError';
+  document.getElementById(errorId).textContent = '';
+}
+function finish() {
+  if(!curfew) { document.getElementById('curfewError').textContent='Choose the curfew option that works for you 🙂'; return; }
+  const p=pickup, home=curfew;
+  document.getElementById('result').innerHTML =
+    `<strong>Wednesday:</strong> ${day}<br><strong>Pick me up at:</strong> ${p}<br><strong>Home by:</strong> ${home}`;
+  go(4);
+}
+async function copyAnswers() {
+  const text=`Our first date ♡\nWednesday: ${day}\nPickup time: ${pickup}\nCurfew / home by: ${curfew}`;
+  const btn=document.querySelector('.copy');
+  try {
+    await navigator.clipboard.writeText(text);
+    btn.textContent='COPIED! NOW SEND IT TO HIM ♡';
+  } catch(e) {
+    const area=document.createElement('textarea'); area.value=text; document.body.appendChild(area); area.select(); document.execCommand('copy'); area.remove();
+    btn.textContent='COPIED! NOW SEND IT TO HIM ♡';
+  }
+}
+</script>
+</body>
+</html>
